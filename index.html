@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#030b18" />
+    <title>STREEX · Abyssal Action RPG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style_v36.css" />
+  </head>
+  <body>
+    <main id="appStage" class="app-stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- PANTALLA DE CARGA INICIAL -->
+      <section id="loadingScreen" class="loading-screen">
+        <div class="loading-box">
+          <div class="loading-brand">STREEX</div>
+          <div class="loading-sub">ABYSSAL TACTICAL COMBAT · v3.6 PRO</div>
+          <div class="loading-bar-track">
+            <div id="loadingFill" class="loading-bar-fill" style="width: 18%"></div>
+          </div>
+          <div class="loading-footer">
+            <span id="loadingMeta">CARGANDO RECURSOS HD</span>
+            <b id="loadingPct">18%</b>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MENÚ BASE (HUB LABORATORIO SUBMARINO) ==================== -->
+      <section id="hubScreen" class="hub-screen hidden">
+        <!-- Fila Superior: Perfil + Barra Rápida de Recursos/Pociones/Cura 30m + Utilidades -->
+        <header class="hub-top-bar">
+          <!-- Perfil del Jugador -->
+          <div class="hub-profile-card">
+            <div class="hub-profile-top">
+              <span id="hubPlayerName" class="hub-name">STREEX</span>
+              <span class="hub-lvl-pill">NV.<b id="hubLvlNum">1</b></span>
+            </div>
+            <div class="hub-xp-track">
+              <div id="hubXpFill" class="hub-xp-fill" style="width: 0%"></div>
+            </div>
+            <div class="hub-profile-tags">
+              <span id="hubEquippedWpn" class="hub-tag-chip">Blaster MK-I +1</span>
+              <span id="hubEquippedOrb" class="hub-tag-chip">
+                <svg class="ui-svg hub-mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="9.5" rx="2" />
+                  <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+                </svg>
+                <span>LAB NV.6+</span>
+              </span>
+              <span id="hubHardcoreStatus" class="hub-tag-chip">NORMAL</span>
+            </div>
+          </div>
+
+          <!-- Centro Superior: Reserva Vital/MP + Pociones Rápidas + Cura Gratis cada 30 min + Oro/Orbes -->
+          <div class="hub-center-strip">
+            <div class="hub-vitals-box">
+              <div class="hub-vital-item hp">
+                <span>HP</span>
+                <b id="hubCurrentHp">100/100</b>
+              </div>
+              <div class="hub-vital-item mp">
+                <span>MP</span>
+                <b id="hubCurrentMp">100/100</b>
+              </div>
+              <button
+                id="hubUseHpPotBtn"
+                class="hub-pot-btn hp"
+                type="button"
+                onclick="window.usePotion && window.usePotion('hp')"
+                title="Usar Suero Vital (HP)"
+              >
+                <img src="assets/img/btn_potion_hp.png" onerror="this.style.display='none'" alt="HP" />
+                <span class="hub-pot-lbl">HP</span>
+                <b id="hubHpPotCount">x0</b>
+              </button>
+              <button
+                id="hubUseMpPotBtn"
+                class="hub-pot-btn mp"
+                type="button"
+                onclick="window.usePotion && window.usePotion('mp')"
+                title="Usar Celda de Maná (MP)"
+              >
+                <img src="assets/img/btn_potion_mp.png" onerror="this.style.display='none'" alt="MP" />
+                <span class="hub-pot-lbl">MP</span>
+                <b id="hubMpPotCount">x0</b>
+              </button>
+              <button
+                id="hubFreeHealBtn"
+                class="hub-free-heal-btn ready"
+                type="button"
+                onclick="window.claimHubFreeHeal && window.claimHubFreeHeal()"
+                title="Llenado de vida gratis cada 30 minutos (hora reloj)"
+              >
+                <svg class="ui-svg hub-mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20.5s-7.5-4.7-9.2-9.1C1.7 8.4 3.5 5 6.9 5c2 0 3.5 1.1 5.1 2.9C13.6 6.1 15.1 5 17.1 5c3.4 0 5.2 3.4 4.1 6.4-1.7 4.4-9.2 9.1-9.2 9.1z" />
+                </svg>
+                <span id="hubFreeHealLabel">CURA 100%</span>
+              </button>
+            </div>
+
+            <div class="hub-currency-row">
+              <div class="hub-curr-pill gold">
+                <svg class="ui-svg hub-mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <circle cx="12" cy="12" r="4.5" />
+                </svg>
+                <b id="hubGoldNum">15</b>
+              </div>
+              <div class="hub-curr-pill orb">
+                <svg class="ui-svg hub-mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12,2.5 20.5,12 12,21.5 3.5,12" />
+                  <circle cx="12" cy="12" r="2.8" />
+                </svg>
+                <b id="hubFragNum">0</b>
+              </div>
+            </div>
+          </div>
+
+          <!-- Derecha Superior: Audio y Pantalla Completa -->
+          <div class="hub-top-actions">
+            <button id="hubSoundBtn" class="hub-util-btn" type="button" onclick="window.openAudioModal && window.openAudioModal()">
+              <span class="ico">
+                <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </span>
+              <span>AUDIO</span>
+            </button>
+            <button id="hubFsBtn" class="hub-util-btn" type="button">
+              <span class="ico">
+                <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                </svg>
+              </span>
+              <span>FULL</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Hotspot Interactivo con Contorno Luminoso sobre la Computadora del Laboratorio (Derecha del HUB) -->
+        <button
+          id="hubLabHotspot"
+          class="hub-lab-hotspot lab-locked"
+          type="button"
+          onclick="window.openLabRoom && window.openLabRoom()"
+          aria-label="Abrir Laboratorio de Mejoras"
+        >
+          <span class="hub-lab-scan"></span>
+          <span id="hubLabUpBadge" class="hub-lab-up-badge hidden">MEJORA DISPONIBLE</span>
+          <span id="hubLabTag" class="hub-lab-tag">
+            <svg class="ui-svg hub-mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="9.5" rx="2" />
+              <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+            </svg>
+            <span>LAB · NV. 6+</span>
+          </span>
+        </button>
+
+        <!-- Botón Principal JUGAR (Derecha, debajo de la computadora) -->
+        <div class="hub-right-play">
+          <button id="hubQuickPlayBtn" class="hub-nav-btn btn-play-main" type="button">
+            <span class="ico">
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20" />
+              </svg>
+            </span>
+            <span>JUGAR</span>
+          </button>
+        </div>
+
+        <!-- Notificación Flotante del HUB -->
+        <div id="hubToast" class="hub-toast hidden"></div>
+
+        <!-- Columna Izquierda: Atributos + Navegación RPG -->
+        <aside class="hub-left-dock">
+          <div class="hub-stats-card">
+            <div class="hub-stats-title">TELEMETRÍA DE COMBATE</div>
+            <div class="hub-stats-grid">
+              <div><span>HP</span><b id="hubStatHp">100</b></div>
+              <div><span>DAÑO</span><b id="hubStatDmg">18</b></div>
+              <div><span>DEF</span><b id="hubStatDef">1</b></div>
+              <div><span>VEL</span><b id="hubStatSpd">3.5</b></div>
+              <div><span>RÉCORD</span><b id="hubStatScore">0</b></div>
+            </div>
+          </div>
+
+          <nav class="hub-menu-stack">
+            <div class="hub-menu-trio">
+              <button class="hub-nav-btn" type="button" onclick="window.ui && window.ui.openModal('skills')">
+                <span id="hubSpBadge" class="sp-notif-badge">+1</span>
+                <span class="ico">
+                  <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+                  </svg>
+                </span>
+                <span>MEJORAS</span>
+              </button>
+
+              <button class="hub-nav-btn" type="button" onclick="window.ui && window.ui.openModal('weapons')">
+                <span class="ico">
+                  <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10h13l3-2h2v5h-3l-2 2H9l-1.5 4H4.5L6 14H3v-4z" />
+                  </svg>
+                </span>
+                <span>ARMAS</span>
+              </button>
+
+              <button class="hub-nav-btn" type="button" onclick="window.ui && window.ui.openModal('shop')">
+                <span class="ico">
+                  <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 3h6M10 3v4.2L6.2 14a4.5 4.5 0 0 0 3.9 6.7h3.8a4.5 4.5 0 0 0 3.9-6.7L14 7.2V3" />
+                    <path d="M9.5 14.5h5M12 12v5" />
+                  </svg>
+                </span>
+                <span>TIENDA</span>
+              </button>
+            </div>
+
+            <button class="hub-nav-btn btn-char-wide" type="button" onclick="window.openCharacterModal && window.openCharacterModal()">
+              <span class="ico">
+                <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+                </svg>
+              </span>
+              <span>PERSONAJE · STATS Y AURAS</span>
+            </button>
+          </nav>
+        </aside>
+      </section>
+
+      <!-- ==================== SALA INTERACTIVA DEL LABORATORIO (5 ESTACIONES) ==================== -->
+      <section id="labOverlay" class="lab-overlay hidden">
+        <img
+          class="lab-bg-img"
+          src="assets/img/world/lab_interior.jpg"
+          onerror="this.onerror=null;this.src='assets/img/world/lab_interior.png'"
+          alt="Interior del Laboratorio"
+        />
+
+        <header class="lab-top-bar">
+          <div class="lab-title-group">
+            <span class="lab-kicker">INSTALACIÓN SUBMARINA · MEJORAS PERMANENTES</span>
+            <h2>LABORATORIO BIO-TECNOLÓGICO</h2>
+          </div>
+
+          <div class="lab-top-stats">
+            <div class="lab-stat-pill orb">
+              <img src="assets/img/drop_orb.png" onerror="this.onerror=null;this.src='assets/img/drop_orb.jpg'" alt="Orbe" />
+              <span>ORBES:</span>
+              <b id="labOrbBalance">0</b>
+            </div>
+            <div class="lab-stat-pill">
+              <span>PROGRESO:</span>
+              <b id="labTotalLevels">0 / 50</b>
+            </div>
+            <button class="btn-mini btn-cyan" type="button" onclick="window.closeLabRoom && window.closeLabRoom()">
+              VOLVER A BASE
+            </button>
+          </div>
+        </header>
+
+        <!-- Capa de los 5 Puntos Interactivos sobre las Máquinas -->
+        <div id="labHotspotsLayer" class="lab-hotspots-layer"></div>
+
+        <!-- Popup de Inspección y Mejora de Estación -->
+        <div id="labStationModal" class="lab-station-modal hidden">
+          <div class="lab-pop-card">
+            <div class="lab-pop-head">
+              <div id="labPopIcon" class="lab-pop-icon"></div>
+              <div class="lab-pop-titles">
+                <span id="labPopRole" class="lab-pop-role">SISTEMA</span>
+                <h3 id="labPopTitle">ESTACIÓN</h3>
+              </div>
+              <span id="labPopLevel" class="lab-pop-lvl">NV. 0 / 10</span>
+              <button class="btn-close" type="button" onclick="window.closeLabStationModal && window.closeLabStationModal()">✕</button>
+            </div>
+
+            <div class="lab-pop-track">
+              <div id="labPopProgressFill" class="lab-pop-fill" style="width: 0%"></div>
+            </div>
+
+            <p id="labPopDesc" class="lab-pop-desc"></p>
+
+            <div class="lab-pop-compare">
+              <div class="lab-comp-box cur">
+                <span>BONO ACTUAL</span>
+                <b id="labPopCurrent">Módulo sin instalar</b>
+              </div>
+              <div class="lab-comp-box next">
+                <span>SIGUIENTE NIVEL</span>
+                <b id="labPopNext">+1 Nivel</b>
+              </div>
+            </div>
+
+            <div class="lab-pop-footer">
+              <div id="labPopCost" class="lab-pop-cost"></div>
+              <button id="labPopUpgradeBtn" class="btn-mini btn-gold" type="button">MEJORAR</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HUD EN COMBATE ==================== -->
+      <header id="hud" class="hud hidden">
+        <!-- Izquierda: Barras HP / MP / ULTI + Nivel y Arma -->
+        <div class="hud-left">
+          <div class="hud-bars-stack">
+            <div class="hud-bar-row hp">
+              <span class="hud-bar-lbl">HP</span>
+              <div class="hud-bar-track">
+                <div id="hpFill" class="hud-bar-fill hp" style="width: 100%"></div>
+              </div>
+              <span id="hpNum" class="hud-bar-num">100/100</span>
+            </div>
+
+            <div class="hud-bar-row mp">
+              <span class="hud-bar-lbl">MP</span>
+              <div class="hud-bar-track">
+                <div id="mpFill" class="hud-bar-fill mp" style="width: 100%"></div>
+              </div>
+              <span id="mpNum" class="hud-bar-num">100/100</span>
+            </div>
+
+            <div class="hud-bar-row ult">
+              <span class="hud-bar-lbl">ULT</span>
+              <div class="hud-bar-track">
+                <div id="ultFill" class="hud-bar-fill ult" style="width: 0%"></div>
+              </div>
+              <span id="ultPct" class="hud-bar-num">0%</span>
+            </div>
+          </div>
+
+          <div class="hud-meta-strip">
+            <span class="hud-lvl-tag">NV.<b id="lvlNum">1</b></span>
+            <div class="hud-xp-mini">
+              <div id="xpFill" class="hud-xp-fill" style="width: 0%"></div>
+            </div>
+            <span id="activeWpnLabel" class="hud-wpn-tag">Blaster MK-I +1</span>
+            <div id="chargePips" class="charge-pips" title="3er disparo cargado con MP">
+              <span id="chargePip1" class="charge-pip"></span>
+              <span id="chargePip2" class="charge-pip"></span>
+              <span id="chargePip3" class="charge-pip charge-core"></span>
+            </div>
+            <span id="hudOrbBadge" class="hud-orb-tag">LAB NV.6+</span>
+          </div>
+        </div>
+
+        <!-- Centro: Progreso de Mazmorra + Telemetría -->
+        <div class="hud-center">
+          <div class="hud-sector-row">
+            <span id="waveNum" class="hud-sector-lbl">M1 · S1/10</span>
+            <span id="hudDiffBadge" class="hud-diff-badge">NORMAL</span>
+          </div>
+          <div class="hud-map-track">
+            <div id="mapProgressFill" class="hud-map-fill" style="width: 0%"></div>
+          </div>
+          <div class="hud-score-strip">
+            <span>PTS <b id="scoreNum">0</b></span>
+            <span>ORO <b id="goldNum">15</b></span>
+            <span>ORB <b id="hudFragNum">0</b></span>
+          </div>
+        </div>
+
+        <!-- Derecha: Audio, Base y Pantalla Completa -->
+        <div class="hud-right-top">
+          <button id="hudAudioBtn" class="hud-icon-btn" type="button" onclick="window.openAudioModal && window.openAudioModal()">
+            <span class="ico">
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              </svg>
+            </span>
+          </button>
+          <button class="hud-icon-btn" type="button" onclick="window.retreatToHub && window.retreatToHub()">
+            BASE
+          </button>
+          <button id="fsToggleBtn" class="hud-icon-btn" type="button">FULL</button>
+        </div>
+      </header>
+
+      <!-- BARRA DEL JEFE FINAL -->
+      <div id="bossHud" class="boss-hud hidden">
+        <div class="boss-hud-top">
+          <span id="bossHudTitle" class="boss-title">JEFE FINAL</span>
+          <span id="bossPhaseTag" class="boss-phase-tag">FASE 1</span>
+        </div>
+        <div id="bossHudSub" class="boss-hud-sub">GUARDIÁN ABISAL</div>
+        <div id="bossShieldWrap" class="boss-shield-row hidden">
+          <div class="boss-shield-track">
+            <div id="bossShieldFill" class="boss-shield-fill" style="width: 100%"></div>
+          </div>
+          <span id="bossShieldCount" class="boss-shield-count">x2</span>
+        </div>
+        <div class="boss-hp-track">
+          <div id="bossHpFill" class="boss-hp-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- ==================== CONTROLES MULTITOUCH (3-5 DEDOS SIMULTÁNEOS) ==================== -->
+      <div id="touchControls" class="touch-controls hidden">
+        <!-- Joystick Izquierdo Flotante -->
+        <div id="floatingJoyBase" class="floating-joy-base">
+          <div id="floatingJoyKnob" class="floating-joy-knob"></div>
+        </div>
+
+        <!-- Pociones Rápidas HP / MP (Respuesta 0ms con 3er dedo) -->
+        <div class="hud-potions-cluster">
+          <button id="hudHpPotBtn" class="combat-pot-btn hp empty" type="button" disabled>
+            <img src="assets/img/btn_potion_hp.png" onerror="this.style.display='none'" alt="HP" />
+            <span class="pot-key">HP</span>
+            <b id="hudHpPotCount">0</b>
+          </button>
+          <button id="hudMpPotBtn" class="combat-pot-btn mp empty" type="button" disabled>
+            <img src="assets/img/btn_potion_mp.png" onerror="this.style.display='none'" alt="MP" />
+            <span class="pot-key">MP</span>
+            <b id="hudMpPotCount">0</b>
+          </button>
+        </div>
+
+        <!-- Botonera Táctica Derecha: ARMA, ULTI, SALTO (arriba) y DASH, TIRO 360° (abajo) -->
+        <div class="action-cluster">
+          <button class="act-btn btn-swap" type="button" data-action="swap">ARMA</button>
+
+          <button
+            id="ultBtn"
+            class="act-btn btn-ult ult-charging"
+            type="button"
+            data-action="ult"
+            onclick="window.triggerUltimate && window.triggerUltimate()"
+          >
+            <span class="btn-clip-layer">
+              <span id="ultBtnFill" class="btn-fill-overlay" style="height: 0%"></span>
+            </span>
+            <span id="ultBtnLabel" class="btn-txt-front">0%</span>
+          </button>
+
+          <button id="dashBtn" class="act-btn btn-dash" type="button" data-action="dash">
+            <span class="btn-clip-layer">
+              <span id="dashCooldownFill" class="btn-fill-overlay" style="height: 0%"></span>
+            </span>
+            <span id="dashBtnLabel" class="btn-txt-front">DASH</span>
+          </button>
+
+          <button class="act-btn btn-jump" type="button" data-action="jump">SALTO</button>
+
+          <button id="shootBtn" class="act-btn btn-shoot" type="button" data-action="shoot">
+            <span id="shootStickKnob" class="shoot-stick-knob">TIRO</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: SELECTOR DE MAZMORRAS ==================== -->
+      <section id="modal-dungeons" class="rpg-modal hidden">
+        <div class="modal-card modal-dungeons-card">
+          <div class="modal-head">
+            <h3>SELECCIÓN DE INMERSIÓN</h3>
+            <button class="btn-close" type="button" onclick="window.closeDungeonSelectorModal && window.closeDungeonSelectorModal()">✕</button>
+          </div>
+
+          <div class="mode-selector-tabs">
+            <button id="diffBtnNormal" class="mode-tab-btn active" type="button" onclick="window.selectDifficulty && window.selectDifficulty('normal')">
+              <span>MODO NORMAL</span>
+              <small>PROGRESIÓN ESTÁNDAR</small>
+            </button>
+            <button id="diffBtnHard" class="mode-tab-btn hard-tab" type="button" onclick="window.selectDifficulty && window.selectDifficulty('hard')">
+              <span>MODO HARDCORE</span>
+              <small id="diffHardLockTag">PASA M5</small>
+            </button>
+          </div>
+
+          <div id="diffModifiersRow" class="diff-modifiers-row"></div>
+
+          <div class="dungeon-carousel">
+            <button id="modalPrevDungeon" class="dungeon-arrow-btn" type="button" aria-label="Anterior">◀</button>
+            <div id="floatingDungeonCard" class="floating-dungeon-card">
+              <div class="dng-card-top">
+                <span id="dngModalBadge" class="dng-badge">OCÉANO ABISAL · 1 / 10</span>
+                <span id="dngModalDiffPill" class="dng-diff-pill">NORMAL</span>
+              </div>
+              <h4 id="dngModalTitle" class="dng-title">M1 · FOSA CORALINA</h4>
+              <p id="dngModalSub" class="dng-sub">Arrecife bioluminiscente de corrientes medias.</p>
+              <div class="dng-intel-grid">
+                <div><span>JEFE</span><b id="dngIntelBoss">Karkinos Prime</b></div>
+                <div><span>EXTENSIÓN</span><b id="dngIntelLength">10 SECTORES</b></div>
+                <div><span>BOTÍN</span><b id="dngIntelGold">x1.0</b></div>
+                <div><span>AMENAZA</span><b id="dngIntelThreat">NV. 1+</b></div>
+              </div>
+              <div id="dngModalPills" class="dng-pills-row"></div>
+            </div>
+            <button id="modalNextDungeon" class="dungeon-arrow-btn" type="button" aria-label="Siguiente">▶</button>
+          </div>
+
+          <div id="dngDotsBar" class="dng-dots-bar"></div>
+
+          <button id="dngModalEnterBtn" class="btn-enter-dungeon" type="button">ENTRAR A M1 · NORMAL</button>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL: MEJORAS DE HABILIDAD ==================== -->
+      <section id="modal-skills" class="rpg-modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3>MEJORAS DE COMBATE · PUNTOS: <b id="spAvailable">1</b></h3>
+            <button class="btn-close" type="button" onclick="window.ui && window.ui.closeModal(true)">✕</button>
+          </div>
+          <div id="statSummary" class="stat-summary-bar"></div>
+          <div id="skillsList" class="modal-scroll-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL: ARSENAL Y ARMERÍA ==================== -->
+      <section id="modal-weapons" class="rpg-modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3>ARSENAL TÁCTICO · ORO: <b id="weaponsGold">15</b>g</h3>
+            <button class="btn-close" type="button" onclick="window.ui && window.ui.closeModal(true)">✕</button>
+          </div>
+          <div class="modal-scroll-list">
+            <div class="section-sub-lbl">TU INVENTARIO (TOCA PARA VER FICHA E HITOS NV. 1-20)</div>
+            <div id="weaponsList" class="cards-stack"></div>
+            <div class="section-sub-lbl">ARMERÍA DISPONIBLE</div>
+            <div id="weaponStoreList" class="cards-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL: FICHA DETALLADA DE ARMA ==================== -->
+      <section id="modal-weapon-detail" class="rpg-modal hidden">
+        <div class="modal-card modal-wpn-detail-card">
+          <div class="modal-head">
+            <span id="wpnDetailCategory" class="wpn-cat-pill">RIFLE DE PULSO</span>
+            <button class="btn-close" type="button" onclick="window.closeWeaponDetailModal && window.closeWeaponDetailModal()">✕</button>
+          </div>
+          <div class="wpn-detail-hero">
+            <div class="wpn-detail-img-box">
+              <img id="wpnDetailImg" src="assets/img/ArmaBase.png" alt="Arma" />
+            </div>
+            <div class="wpn-detail-meta">
+              <h3 id="wpnDetailTitle">BLASTER MK-I</h3>
+              <div class="wpn-detail-badges">
+                <span id="wpnDetailDmgType" class="wpn-type-pill">PLASMA CINÉTICO</span>
+                <span id="wpnDetailLvlBadge" class="wpn-lvl-pill">NV. 1</span>
+              </div>
+              <p id="wpnDetailDesc" class="wpn-detail-desc"></p>
+            </div>
+          </div>
+          <div id="wpnDetailStatsGrid" class="wpn-stats-grid"></div>
+          <div class="section-sub-lbl">MAESTRÍA E HITOS DE MEJORA</div>
+          <div id="wpnDetailMilestones" class="modal-scroll-list wpn-milestones-list"></div>
+          <div id="wpnDetailActions" class="wpn-detail-actions"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL: TIENDA DE SUMINISTROS (POCIONES x25) ==================== -->
+      <section id="modal-shop" class="rpg-modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3>SUMINISTROS · ORO: <b id="shopGold">15</b>g · ORBES: <b id="shopFragments">0</b></h3>
+            <button class="btn-close" type="button" onclick="window.ui && window.ui.closeModal(true)">✕</button>
+          </div>
+          <div id="shopItemsList" class="modal-scroll-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL: PERSONAJE (STATS, COLORES/AURAS, PERFIL) ==================== -->
+      <section id="modal-character" class="rpg-modal hidden">
+        <div class="modal-card modal-char-card">
+          <div class="modal-head">
+            <h3 id="charNameTitle">STREEX</h3>
+            <button class="btn-close" type="button" onclick="window.closeCharacterModal && window.closeCharacterModal()">✕</button>
+          </div>
+
+          <div class="char-tabs-row">
+            <button id="charTabStats" class="char-tab-btn active" type="button" onclick="window.switchCharacterTab('stats')">STATS</button>
+            <button id="charTabVisuals" class="char-tab-btn" type="button" onclick="window.switchCharacterTab('visuals')">ENERGÍA Y AURAS</button>
+            <button id="charTabReset" class="char-tab-btn" type="button" onclick="window.switchCharacterTab('reset')">PERFIL</button>
+          </div>
+
+          <!-- Panel Stats -->
+          <div id="charPanelStats" class="modal-scroll-list">
+            <div class="char-kpi-grid">
+              <div><span>NIVEL</span><b id="charLvlVal">1</b></div>
+              <div><span>ORO</span><b id="charGoldVal">15g</b></div>
+              <div><span>ORBES</span><b id="charFragVal">0</b></div>
+              <div><span>TIEMPO</span><b id="charPlaytimeVal">00:00</b></div>
+            </div>
+            <div id="charStatBars" class="char-stat-bars"></div>
+          </div>
+
+          <!-- Panel Energía y Auras -->
+          <div id="charPanelVisuals" class="modal-scroll-list hidden">
+            <div class="visual-sec-head">
+              <span>PALETA DE ENERGÍA</span>
+              <span id="charActivePaletteName" class="palette-pill">CIAN ABISAL</span>
+            </div>
+            <div id="charColorSwatches" class="color-swatches-grid"></div>
+
+            <div class="visual-sec-head" style="margin-top: 8px">
+              <span>AURAS DESBLOQUEADAS (<b id="charAuraCounter">1 / 5</b>)</span>
+              <button id="charAuraMasterBtn" class="btn-mini btn-cyan" type="button" onclick="window.toggleAllAuras && window.toggleAllAuras()">AURA: ON</button>
+            </div>
+            <div id="charAuraList" class="aura-cards-list"></div>
+          </div>
+
+          <!-- Panel Perfil y Reinicio -->
+          <div id="charPanelReset" class="modal-scroll-list hidden">
+            <div class="char-rename-box">
+              <label for="charNameInput">IDENTIFICADOR DEL OPERATIVO</label>
+              <div class="char-rename-row">
+                <input id="charNameInput" type="text" maxlength="12" value="STREEX" />
+                <button id="charSaveNameBtn" class="btn-mini btn-cyan" type="button">GUARDAR</button>
+              </div>
+            </div>
+
+            <div class="char-danger-box">
+              <p>Reinicia por completo el progreso local (nivel, oro, armas, pociones y estaciones del Laboratorio).</p>
+              <button id="charAskResetBtn" class="btn-mini btn-danger-soft" type="button">BORRAR DATOS GUARDADOS</button>
+              <div id="resetConfirmRow" class="reset-confirm-row hidden">
+                <button id="charConfirmResetBtn" class="btn-mini btn-danger" type="button">CONFIRMAR REINICIO</button>
+                <button id="charCancelResetBtn" class="btn-mini btn-cyan" type="button">CANCELAR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL: AUDIO Y VIBRACIÓN ==================== -->
+      <section id="modal-audio" class="rpg-modal hidden">
+        <div class="modal-card modal-audio-card">
+          <div class="modal-head">
+            <h3>CONFIGURACIÓN DE AUDIO</h3>
+            <button class="btn-close" type="button" onclick="window.closeAudioModal && window.closeAudioModal()">✕</button>
+          </div>
+          <div class="audio-controls-list">
+            <div class="audio-row">
+              <div class="audio-row-top">
+                <span>MÚSICA AMBIENTAL</span>
+                <b id="musicVolVal">55%</b>
+              </div>
+              <input id="musicVolSlider" class="audio-slider" type="range" min="0" max="100" value="55" />
+            </div>
+
+            <div class="audio-row">
+              <div class="audio-row-top">
+                <span>EFECTOS DE COMBATE (SFX)</span>
+                <b id="sfxVolVal">85%</b>
+              </div>
+              <input id="sfxVolSlider" class="audio-slider" type="range" min="0" max="100" value="85" />
+            </div>
+
+            <div class="audio-toggle-row">
+              <span>VIBRACIÓN TÁCTIL</span>
+              <button id="vibrationToggleBtn" class="btn-mini btn-cyan" type="button">ACTIVADA</button>
+            </div>
+
+            <div class="audio-toggle-row">
+              <span>SONIDO GENERAL</span>
+              <button id="muteAllToggleBtn" class="btn-mini btn-cyan" type="button">SILENCIAR</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANTALLA DE RESULTADOS (VICTORIA / DERROTA) ==================== -->
+      <section id="gameOverScreen" class="overlay hidden">
+        <div class="end-card">
+          <div class="end-top-badges">
+            <span id="endTag" class="end-tag">MAZMORRA COMPLETADA</span>
+            <span id="endDiffBadge" class="end-diff-badge">NORMAL</span>
+          </div>
+          <h2 id="endTitle" class="game-logo end-victory">VICTORIA</h2>
+          <div id="finalWave" class="end-dungeon-name">M1 · FOSA CORALINA</div>
+
+          <div class="end-stats-grid">
+            <div><span>NIVEL</span><b id="finalLevel">1</b></div>
+            <div><span>PUNTOS</span><b id="finalScore">0</b></div>
+            <div><span>ORO</span><b id="runGoldSummary">0</b></div>
+            <div><span>EXP</span><b id="runXpSummary">0</b></div>
+            <div><span>ORBES</span><b id="runFragSummary">0</b></div>
+          </div>
+
+          <div id="runUnlockSummary" class="end-unlock-pill">PROGRESO SINCRONIZADO</div>
+          <div id="endOrbLostBadge" class="end-orb-lost hidden"></div>
+
+          <div class="end-actions-row">
+            <button id="retryDungeonBtn" class="btn-mini btn-gold" type="button">REINTENTAR</button>
+            <button id="returnHubBtn" class="btn-mini btn-cyan" type="button">VOLVER A BASE</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCRIPTS DEL MOTOR STREEX v3.6 PRO (ORDEN DE DEPENDENCIAS) -->
+    <script src="js/data.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/dungeons.js"></script>
+    <script src="js/controls.js"></script>
+    <script src="js/vfx.js"></script>
+    <script src="js/world_obstacles.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/enemy.js"></script>
+    <script src="js/player_rig.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/ai_enemies.js"></script>
+    <script src="js/boss_system.js"></script>
+    <script src="js/combat.js"></script>
+    <script src="js/game.js"></script>
+  </body>
+</html>
